@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Policy map</title>
+<meta name="claude:search" content="A generative black and white sketch of a queueing dispatch policy. Each pixel is a state of two waiting lines, colored by which line a new job should join, and the border between the two territories bends and breathes as the cost of waiting changes. Sliders control arrival rates, server speeds, job size and the shape of the cost; a red trace shows a simulated system walking across the map. Also known as a decision map, dispatching policy plot, op-art data visualization.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#050505;--ink:#ecebe7;--dim:#8a8a86;--line:#2a2a2a;--acc:#ff3b1f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;max-width:1240px;margin:0 auto;padding:20px 16px 32px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+h1{font-size:34px;line-height:1.05;font-weight:600;margin:0 0 8px}
+.lede{color:var(--dim);margin:0 0 18px;max-width:62ch}
+#map{width:100%;position:relative;aspect-ratio:1;background:#000}
+#map canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+aside{display:flex;flex-direction:column;gap:14px}
+label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px}
+label span.v{color:var(--dim);font-variant-numeric:tabular-nums}
+input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--ink);height:28px}
+select{grid-column:1/-1;font:inherit;font-size:16px;background:#111;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px}
+.row{display:flex;gap:16px;flex-wrap:wrap}
+.chk{display:flex;align-items:center;gap:8px;min-height:44px}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-top:1px solid var(--line);padding-top:12px}
+.pair h3{grid-column:1/-1;margin:0;font-size:14px;font-weight:600}
+#hover{min-height:66px;font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums;border-top:1px solid var(--line);padding-top:10px}
+#hover b{color:var(--ink);font-weight:500}
+.note{font-size:13px;color:var(--dim);border-top:1px solid var(--line);padding-top:12px}
+.note a{color:var(--ink)}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--dim);margin-top:10px}
+.key i{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:6px;border:1px solid #555}
+</style>
+<main>
+<section>
+<h1>Policy map</h1>
+<p class="lede">Two lines, one new job. Every point is a state of the system: work waiting at line 1 (left to right) and at line 2 (bottom to top). Light means send the job to line 1, dark means line 2. Change how waiting hurts and the border moves.</p>
+<div id="map"><canvas id="gl"></canvas><canvas id="ov"></canvas></div>
+<div class="key"><span><i style="background:#f2f2ee"></i>send to line 1</span><span><i style="background:#0a0a0a"></i>send to line 2</span><span><i style="background:var(--acc);border-color:var(--acc)"></i>simulated system</span></div>
+</section>
+<aside>
+<label>Cost of waiting<select id="cost">
+<option value="lin">Linear: every minute costs the same</option>
+<option value="quad">Quadratic: long waits hurt more and more</option>
+<option value="sat" selected>Saturating: u²/(a²+u²), from the paper</option>
+<option value="exp">Exponential: impatience explodes</option>
+<option value="dead">Deadline: only waits over a count</option>
+<option value="per">Periodic: 1 − cos(2πu/a)</option>
+</select></label>
+<label>Cost scale a <span class="v" id="av"></span><input type="range" id="a" min="0.3" max="6" step="0.05" value="2"></label>
+<label>New job size x <span class="v" id="xv"></span><input type="range" id="x" min="0.1" max="4" step="0.05" value="1"></label>
+<div class="pair"><h3>Line 1</h3>
+<label>Arrivals λ₁ <span class="v" id="l1v"></span><input type="range" id="l1" min="0.05" max="2.8" step="0.05" value="1"></label>
+<label>Speed ω₁ <span class="v" id="o1v"></span><input type="range" id="o1" min="0.5" max="3" step="0.05" value="2"></label>
+</div>
+<div class="pair"><h3>Line 2</h3>
+<label>Arrivals λ₂ <span class="v" id="l2v"></span><input type="range" id="l2" min="0.05" max="2.8" step="0.05" value="0.5"></label>
+<label>Speed ω₂ <span class="v" id="o2v"></span><input type="range" id="o2" min="0.5" max="3" step="0.05" value="1"></label>
+</div>
+<label>Map range (max backlog) <span class="v" id="uv"></span><input type="range" id="umax" min="2" max="20" step="0.5" value="8"></label>
+<label>Style<select id="style">
+<option value="terr">Territory</option>
+<option value="bands" selected>Bands</option>
+<option value="relief">Relief</option>
+</select></label>
+<div class="row">
+<label class="chk"><input type="checkbox" id="breathe" checked>Breathe</label>
+<label class="chk"><input type="checkbox" id="sim" checked>Simulate</label>
+</div>
+<div id="hover">Hover the map to read a state.</div>
+<p class="note">Setup from O. Bilenne, <a href="https://arxiv.org/abs/1803.10688">Dispatching to parallel servers</a>; the defaults λ = (1, ½), ω = (2, 1) match his Fig. 4. Each line's price for taking the job is its own wait plus the extra waiting it pushes onto later arrivals. Here that extra is computed with a fluid approximation: exact for linear cost, approximate for the others. The paper derives the exact value functions.</p>
+</aside>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+const glc = $('gl'), ov = $('ov'), ctx = ov.getContext('2d');
+const gl = glc.getContext('webgl', { antialias: true });
+gl.getExtension('OES_standard_derivatives');
+const KINDS = ['lin', 'quad', 'sat', 'exp', 'dead', 'per'];
+let W = 600, dpr = 1, trail = [], st = [0, 0], mouse = null;
+
+const fs = `#extension GL_OES_standard_derivatives : enable
+precision highp float;
+uniform vec2 res;uniform float kind,a,x,umax,style;uniform vec2 lam,om;
+const float TAU=6.283185307;
+float c(float w){
+  if(kind<.5)return w;
+  if(kind<1.5)return w*w/a;
+  if(kind<2.5)return w*w/(a*a+w*w);
+  if(kind<3.5)return exp(min(w/a,40.))-1.;
+  if(kind<4.5)return w>a?1.:0.;
+  return 1.-cos(TAU*w/a);
+}
+float C(float s){
+  if(kind<.5)return s*s*.5;
+  if(kind<1.5)return s*s*s/(3.*a);
+  if(kind<2.5)return s-a*atan(s/a);
+  if(kind<3.5)return a*(exp(min(s/a,40.))-1.)-s;
+  if(kind<4.5)return max(0.,s-a);
+  return s-a/TAU*sin(TAU*s/a);
+}
+float A(float u,float l,float o){
+  float r=min(l/o,.97);float k=l/(1.-r);float t=x/o;
+  return c(u)+k*(C(u+t)-C(u));
+}
+float th(float v){float e=exp(2.*clamp(v,-15.,15.));return (e-1.)/(e+1.);}
+void main(){
+  vec2 q=gl_FragCoord.xy/res;
+  float d=A(q.x*umax,lam.x,om.x)-A(q.y*umax,lam.y,om.y);
+  float fw=max(fwidth(d),1e-6);
+  float terr=smoothstep(-fw,fw,d);   // 0 = line 1 (light), 1 = line 2 (dark)
+  float g;
+  vec3 col;
+  if(style<.5){
+    g=1.-terr;
+  }else if(style<1.5){
+    float v=sign(d)*log(1.+abs(d)*3.)*3.;
+    float fv=max(fwidth(v),1e-6);
+    float tri=abs(fract(v)-.5)*2.;
+    float s=smoothstep(.5-fv,.5+fv,tri);
+    float m=s+terr-2.*s*terr;
+    g=1.-m;
+  }else{
+    g=.5-.46*th(d*1.5);
+  }
+  col=mix(vec3(.04),vec3(.95,.95,.93),g);
+  if(style<.5||style>1.5){
+    float line=1.-smoothstep(0.,1.6*fw,abs(d));
+    col=mix(col,vec3(1.,.23,.12),line);
+  }
+  gl_FragColor=vec4(col,1.);
+}`;
+const vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+function sh(t, s) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); return o; }
+const pr = gl.createProgram();
+gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs));
+gl.linkProgram(pr); gl.useProgram(pr);
+gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+const pl = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(pl); gl.vertexAttribPointer(pl, 2, gl.FLOAT, false, 0, 0);
+const U = {}; for (const n of ['res', 'kind', 'a', 'x', 'umax', 'style', 'lam', 'om']) U[n] = gl.getUniformLocation(pr, n);
+
+function costs(kind, a) {
+  const TAU = 2 * Math.PI;
+  switch (kind) {
+    case 'lin': return [w => w, s => s * s / 2];
+    case 'quad': return [w => w * w / a, s => s * s * s / (3 * a)];
+    case 'sat': return [w => w * w / (a * a + w * w), s => s - a * Math.atan(s / a)];
+    case 'exp': return [w => Math.exp(Math.min(w / a, 40)) - 1, s => a * (Math.exp(Math.min(s / a, 40)) - 1) - s];
+    case 'dead': return [w => w > a ? 1 : 0, s => Math.max(0, s - a)];
+    case 'per': return [w => 1 - Math.cos(TAU * w / a), s => s - a / TAU * Math.sin(TAU * s / a)];
+  }
+}
+function params(t) {
+  const p = {
+    kind: $('cost').value, a: +$('a').value, x: +$('x').value,
+    lam: [+$('l1').value, +$('l2').value], om: [+$('o1').value, +$('o2').value],
+    umax: +$('umax').value, style: $('style').value
+  };
+  if ($('breathe').checked) { p.x *= 1 + 0.45 * Math.sin(t * 0.55); p.a *= 1 + 0.35 * Math.sin(t * 0.31 + 1.3); }
+  p.rho = p.lam.map((l, i) => Math.min(l / p.om[i], 0.97));
+  p.k = p.lam.map((l, i) => l / (1 - p.rho[i]));
+  [p.c, p.C] = costs(p.kind, p.a);
+  return p;
+}
+function A(p, i, u, x) { const t = x / p.om[i]; return p.c(u) + p.k[i] * (p.C(u + t) - p.C(u)); }
+
+function size() {
+  W = $('map').clientWidth; dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for (const cv of [glc, ov]) { cv.width = W * dpr; cv.height = W * dpr; }
+  gl.viewport(0, 0, W * dpr, W * dpr);
+}
+const ro = new ResizeObserver(size); ro.observe($('map'));
+$('map').addEventListener('pointermove', e => { const r = ov.getBoundingClientRect(); mouse = [e.clientX - r.left, e.clientY - r.top]; });
+$('map').addEventListener('pointerleave', () => mouse = null);
+
+function frame(ms) {
+  const t = ms / 1000, p = params(t);
+  gl.uniform2f(U.res, W * dpr, W * dpr);
+  gl.uniform1f(U.kind, KINDS.indexOf(p.kind)); gl.uniform1f(U.a, p.a); gl.uniform1f(U.x, p.x);
+  gl.uniform1f(U.umax, p.umax); gl.uniform1f(U.style, ['terr', 'bands', 'relief'].indexOf(p.style));
+  gl.uniform2f(U.lam, p.lam[0], p.lam[1]); gl.uniform2f(U.om, p.om[0], p.om[1]);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, W);
+  const px = u => Math.min(u / p.umax, 1) * W, py = u => W - Math.min(u / p.umax, 1) * W;
+  if ($('sim').checked) {
+    const dt = 0.035, L = p.lam[0] + p.lam[1];
+    if (Math.random() < 1 - Math.exp(-L * dt)) {
+      const x = -Math.log(1 - Math.random());
+      const i = A(p, 0, st[0], x) <= A(p, 1, st[1], x) ? 0 : 1;
+      st[i] += x / p.om[i];
+    }
+    st = st.map(u => Math.max(0, u - dt));
+    trail.push([st[0], st[1]]); if (trail.length > 500) trail.shift();
+    ctx.lineWidth = 2; ctx.lineCap = 'round';
+    for (let k = 1; k < trail.length; k++) {
+      ctx.strokeStyle = 'rgba(255,59,31,' + (k / trail.length).toFixed(3) + ')';
+      ctx.beginPath(); ctx.moveTo(px(trail[k - 1][0]), py(trail[k - 1][1])); ctx.lineTo(px(trail[k][0]), py(trail[k][1])); ctx.stroke();
+    }
+    ctx.fillStyle = '#ff3b1f'; ctx.beginPath(); ctx.arc(px(st[0]), py(st[1]), 4.5, 0, 2 * Math.PI); ctx.fill();
+  }
+  ctx.font = '500 12px Inter, sans-serif'; ctx.fillStyle = '#ff3b1f';
+  ctx.fillText('line 1 backlog →', 8, W - 8);
+  ctx.save(); ctx.translate(18, W - 120); ctx.rotate(-Math.PI / 2); ctx.fillText('line 2 backlog →', 0, 0); ctx.restore();
+  ctx.textAlign = 'right'; ctx.fillText(p.umax.toFixed(1), W - 8, W - 8); ctx.textAlign = 'left';
+
+  $('av').textContent = p.a.toFixed(2); $('xv').textContent = p.x.toFixed(2);
+  $('l1v').textContent = $('l1').value + '  ρ₁ ' + p.rho[0].toFixed(2);
+  $('l2v').textContent = $('l2').value + '  ρ₂ ' + p.rho[1].toFixed(2);
+  $('o1v').textContent = $('o1').value; $('o2v').textContent = $('o2').value; $('uv').textContent = p.umax;
+  if (mouse) {
+    const u1 = mouse[0] / W * p.umax, u2 = (1 - mouse[1] / W) * p.umax;
+    const a1 = A(p, 0, u1, p.x), a2 = A(p, 1, u2, p.x);
+    $('hover').innerHTML = 'Line 1 backlog <b>' + u1.toFixed(2) + '</b>, line 2 backlog <b>' + u2.toFixed(2) +
+      '</b><br>Price at line 1 <b>' + a1.toFixed(3) + '</b>, at line 2 <b>' + a2.toFixed(3) +
+      '</b><br>Send to <b>line ' + (a1 <= a2 ? 1 : 2) + '</b>';
+  }
+  requestAnimationFrame(frame);
+}
+size(); requestAnimationFrame(frame);
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
