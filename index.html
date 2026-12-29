@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Math sketches</title>
+<meta name="description" content="Interactive sketches that turn queueing theory and complex analysis into moving images: a dispatching policy map, the Lambert W function painted over the complex plane, and a Taylor series breaking at its radius of convergence.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#050505;--ink:#ecebe7;--dim:#8a8a86;--line:#2a2a2a;--acc:#ff3b1f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:0 auto;padding:48px 16px 40px}
+h1{font-size:clamp(36px,6vw,56px);line-height:1.02;font-weight:600;margin:0 0 14px;letter-spacing:-.01em}
+.lede{color:var(--dim);max-width:60ch;margin:0 0 40px;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+a.card{display:flex;flex-direction:column;color:inherit;text-decoration:none;border:1px solid var(--line);background:#0b0b0b;transition:border-color .2s}
+a.card:hover,a.card:focus-visible{border-color:var(--acc);outline:none}
+.art{aspect-ratio:1;position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.art::after{content:"";position:absolute;inset:0;transition:transform 1.2s ease}
+a.card:hover .art::after{transform:scale(1.06)}
+.policy::after{background:
+ radial-gradient(circle at 22% 70%,var(--acc) 0 5px,transparent 6px),
+ repeating-linear-gradient(135deg,transparent 0 10px,rgba(0,0,0,.85) 10px 20px),
+ linear-gradient(135deg,#f2f2ee 0 52%,#0a0a0a 52%)}
+.lambert::after{background:
+ radial-gradient(circle at 38% 50%,#fff 0 4px,transparent 5px),
+ radial-gradient(circle at 58% 50%,var(--acc) 0 6px,transparent 7px),
+ repeating-conic-gradient(from 0deg at 38% 50%,#f2f2ee 0 15deg,#0a0a0a 15deg 30deg)}
+.taylor::after{background:
+ radial-gradient(circle at 50% 50%,transparent 0 33%,var(--acc) 33% calc(33% + 2px),transparent calc(33% + 2px)),
+ radial-gradient(circle at 17% 50%,var(--acc) 0 6px,transparent 7px),
+ repeating-radial-gradient(circle at 50% 50%,#0a0a0a 0 6px,#f2f2ee 6px 12px)}
+.body{padding:18px 18px 20px;display:flex;flex-direction:column;gap:8px;flex:1}
+h2{font-size:21px;font-weight:600;margin:0;line-height:1.2}
+.body p{margin:0;color:var(--dim);font-size:15px}
+.go{margin-top:auto;padding-top:8px;color:var(--ink);font-size:14px;font-weight:500}
+.go::after{content:" →";color:var(--acc)}
+footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);color:var(--dim);font-size:14px;max-width:70ch}
+footer a{color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Math sketches</h1>
+<p class="lede">Research papers on queues and complex functions, turned into images you can play with. Each sketch takes one idea from the math and lets you move it.</p>
+
+<div class="grid">
+<a class="card" href="policy-map.html">
+<div class="art policy" aria-hidden="true"></div>
+<div class="body">
+<h2>Policy map</h2>
+<p>Two checkout lines and one new customer. Every point is a state of the queues, shaded by which line the customer should join. Change how much waiting hurts and the border bends.</p>
+<span class="go">Open</span>
+</div>
+</a>
+
+<a class="card" href="lambert-w.html">
+<div class="art lambert" aria-hidden="true"></div>
+<div class="body">
+<h2>Lambert W, painted</h2>
+<p>The Lambert W function spread over the complex plane, branch by branch. A red point tracks the hidden pole that sets how fast a queue forgets its past.</p>
+<span class="go">Open</span>
+</div>
+</a>
+
+<a class="card" href="taylor-break.html">
+<div class="art taylor" aria-hidden="true"></div>
+<div class="body">
+<h2>Where the series breaks</h2>
+<p>A Taylor series built one term at a time. Inside the red circle it settles on the true answer. Outside, every new term makes it wilder.</p>
+<span class="go">Open</span>
+</div>
+</a>
+</div>
+
+<footer>
+After O. Bilenne, <a href="https://arxiv.org/abs/1803.10688">Dispatching to Parallel Servers</a> (arXiv 1803.10688). Sketches by Sunčana Kuljiš-Gaillot, coded with Claude. <a href="https://suncana.co">suncana.co</a>
+</footer>
+</main>
+</body>
+</html>
