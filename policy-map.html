@@ -49,9 +49,11 @@ select{grid-column:1/-1;font:inherit;font-size:16px;background:#111;color:var(--
 .sw.axes{border:0;background:linear-gradient(var(--acc),var(--acc)) center/1px 100% no-repeat,linear-gradient(var(--acc),var(--acc)) center/100% 1px no-repeat}
 .key{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--dim);margin-top:10px}
 .key i{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:6px;border:1px solid #555}
+.back{display:inline-flex;align-items:center;min-height:44px;color:var(--dim);text-decoration:none;font-size:14px;margin-bottom:4px}.back:hover,.back:focus-visible{color:var(--ink)}
 </style>
 <main>
 <section>
+<a class="back" href="https://sunchana.github.io/math-sketches/">← Math sketches</a>
 <h1>Policy map</h1>
 <p class="lede">Two lines, one new job. Every point is a state of the system: work waiting at line 1 (left to right) and at line 2 (bottom to top). Light means send the job to line 1, dark means line 2. Change how waiting hurts and the border moves.</p>
 <div id="map"><canvas id="gl"></canvas><canvas id="ov"></canvas></div>

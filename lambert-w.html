@@ -50,9 +50,11 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .sw.line{border:0;height:2px;margin-top:10px;background:var(--acc)}
 .sw.stripe{background:repeating-linear-gradient(45deg,#f2f2ee 0 4px,#0a0a0a 4px 8px)}
 .sw.axes{border:0;background:linear-gradient(var(--acc),var(--acc)) center/1px 100% no-repeat,linear-gradient(var(--acc),var(--acc)) center/100% 1px no-repeat}
+.back{display:inline-flex;align-items:center;min-height:44px;color:var(--dim);text-decoration:none;font-size:14px;margin-bottom:4px}.back:hover,.back:focus-visible{color:var(--ink)}
 </style>
 <main>
 <section>
+<a class="back" href="https://sunchana.github.io/math-sketches/">← Math sketches</a>
 <h1>Lambert W, painted</h1>
 <p class="lede">Each pixel is a complex number z, and its colour shows W(z): hue for the direction of the answer, bands for its size. The branch slider moves between the sheets of W. The red point is the one his queueing paper needs, and the load slider walks it along the axis.</p>
 <div id="stage"><canvas id="gl"></canvas><canvas id="ov"></canvas></div>
