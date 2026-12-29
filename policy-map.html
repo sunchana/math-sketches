@@ -36,6 +36,17 @@ select{grid-column:1/-1;font:inherit;font-size:16px;background:#111;color:var(--
 #hover b{color:var(--ink);font-weight:500}
 .note{font-size:13px;color:var(--dim);border-top:1px solid var(--line);padding-top:12px}
 .note a{color:var(--ink)}
+
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px 20px;margin-top:14px;font-size:14px;color:var(--dim)}
+.legend div{display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:start}
+.legend b{color:var(--ink);font-weight:500}
+.sw{width:18px;height:18px;margin-top:2px;border:1px solid #555;display:block}
+.sw.ring{border:2px solid var(--acc);border-radius:50%;background:none}
+.sw.dot{border:0;border-radius:50%;background:var(--acc);width:12px;height:12px;margin:5px 3px}
+.sw.wdot{border:0;border-radius:50%;background:#fff;width:10px;height:10px;margin:6px 4px}
+.sw.line{border:0;height:2px;margin-top:10px;background:var(--acc)}
+.sw.stripe{background:repeating-linear-gradient(45deg,#f2f2ee 0 4px,#0a0a0a 4px 8px)}
+.sw.axes{border:0;background:linear-gradient(var(--acc),var(--acc)) center/1px 100% no-repeat,linear-gradient(var(--acc),var(--acc)) center/100% 1px no-repeat}
 .key{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--dim);margin-top:10px}
 .key i{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:6px;border:1px solid #555}
 </style>
@@ -44,7 +55,7 @@ select{grid-column:1/-1;font:inherit;font-size:16px;background:#111;color:var(--
 <h1>Policy map</h1>
 <p class="lede">Two lines, one new job. Every point is a state of the system: work waiting at line 1 (left to right) and at line 2 (bottom to top). Light means send the job to line 1, dark means line 2. Change how waiting hurts and the border moves.</p>
 <div id="map"><canvas id="gl"></canvas><canvas id="ov"></canvas></div>
-<div class="key"><span><i style="background:#f2f2ee"></i>send to line 1</span><span><i style="background:#0a0a0a"></i>send to line 2</span><span><i style="background:var(--acc);border-color:var(--acc)"></i>simulated system</span></div>
+<div class="legend"><div><i class="sw axes"></i><span><b>Across:</b> how much work is waiting at line 1, in minutes. Up: the same for line 2. The bottom-left corner is two empty lines.</span></div><div><i class="sw " style="background:#f2f2ee"></i><span><b>Light:</b> the new customer should go to line 1.</span></div><div><i class="sw " style="background:#0a0a0a"></i><span><b>Dark:</b> they should go to line 2.</span></div><div><i class="sw line"></i><span><b>Red line:</b> the border, where both lines are equally good (Territory and Relief styles).</span></div><div><i class="sw stripe"></i><span><b>Bands style:</b> stripes are like altitude lines on a hiking map, tracing how much better one line is. Where the pattern flips is the border.</span></div><div><i class="sw dot"></i><span><b>Red dot and trail:</b> a simulated supermarket. It jumps right or up when a customer is sent to line 1 or 2, and slides back toward the corner as the lines empty.</span></div></div>
 </section>
 <aside>
 <label>Cost of waiting<select id="cost">

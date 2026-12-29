@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where the series breaks</title>
+<meta name="claude:search" content="A WebGL sketch of a power series in the complex plane: the partial sums of a queue's waiting-time transform, painted with domain coloring, agree with the exact function inside a disk and explode outside it. A slider adds terms, a red circle marks the radius of convergence set by the nearest pole. Also known as Taylor series divergence, radius of convergence visualization, Jentzsch zeros, op-art math.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#050505;--ink:#ecebe7;--dim:#8a8a86;--line:#2a2a2a;--acc:#ff3b1f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;max-width:1240px;margin:0 auto;padding:20px 16px 32px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+h1{font-size:34px;line-height:1.05;font-weight:600;margin:0 0 8px}
+.lede{color:var(--dim);margin:0 0 18px;max-width:64ch}
+#stage{position:relative;width:100%;aspect-ratio:1;touch-action:none;cursor:grab;background:#000}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+aside{display:flex;flex-direction:column;gap:14px}
+label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px}
+label span.v{color:var(--dim);font-variant-numeric:tabular-nums}
+input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--ink);height:28px}
+select{grid-column:1/-1;font:inherit;font-size:16px;background:#111;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.chk{display:flex;align-items:center;gap:8px;min-height:44px}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+button{font:inherit;font-size:14px;background:#111;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:0 14px;min-height:44px;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#hover{min-height:86px;font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums;border-top:1px solid var(--line);padding-top:10px}
+#hover b{color:var(--ink);font-weight:500}
+.note{font-size:13px;color:var(--dim);border-top:1px solid var(--line);padding-top:12px;margin:0}
+.note a{color:var(--ink)}
+.hint{font-size:13px;color:var(--dim);margin-top:8px}
+
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px 20px;margin-top:14px;font-size:14px;color:var(--dim)}
+.legend div{display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:start}
+.legend b{color:var(--ink);font-weight:500}
+.sw{width:18px;height:18px;margin-top:2px;border:1px solid #555;display:block}
+.sw.ring{border:2px solid var(--acc);border-radius:50%;background:none}
+.sw.dot{border:0;border-radius:50%;background:var(--acc);width:12px;height:12px;margin:5px 3px}
+.sw.wdot{border:0;border-radius:50%;background:#fff;width:10px;height:10px;margin:6px 4px}
+.sw.line{border:0;height:2px;margin-top:10px;background:var(--acc)}
+.sw.stripe{background:repeating-linear-gradient(45deg,#f2f2ee 0 4px,#0a0a0a 4px 8px)}
+.sw.axes{border:0;background:linear-gradient(var(--acc),var(--acc)) center/1px 100% no-repeat,linear-gradient(var(--acc),var(--acc)) center/100% 1px no-repeat}
+</style>
+<main>
+<section>
+<h1>Where the series breaks</h1>
+<p class="lede">Each pixel is a complex value of the cost parameter a. The image is the Taylor series of the waiting-time transform, cut after N terms. Inside the red circle, adding terms calms it down to the true answer. Outside, every new term makes it wilder. The circle's radius is the distance to the pole: |a| = ω − λ.</p>
+<div id="stage"><canvas id="gl"></canvas><canvas id="ov"></canvas></div>
+<div class="legend"><div><i class="sw axes"></i><span><b>Across:</b> values of a, the "impatience" in the cost, negative to the left. Up and down: the imaginary direction, which shows the whole picture.</span></div><div><i class="sw ring"></i><span><b>Red circle:</b> the border of trust. Inside it, adding terms brings the series closer to the true answer.</span></div><div><i class="sw dot"></i><span><b>Red dot, pole:</b> where the exact formula blows up to infinity. It sets the size of the circle.</span></div><div><i class="sw wdot"></i><span><b>White dots:</b> the three values of a in his Fig. 3: half the radius, 0.8, and exactly on the edge.</span></div><div><i class="sw stripe"></i><span><b>Stripes:</b> the value of the series. Wide, calm stripes: settled. Tight, churning stripes: exploding. Swirls on the circle are zeros of the series.</span></div><div><i class="sw " style="background:linear-gradient(90deg,#0a0a0a 50%,#f2f2ee 50%)"></i><span><b>Error view:</b> black where the series gives the right answer, white where it is wrong.</span></div></div>
+<p class="hint">Drag to move, scroll or use the zoom slider to zoom. The three dots on the axis are the values of a in his Fig. 3.</p>
+</section>
+<aside>
+<label>Terms N <span class="v" id="nv"></span><input type="range" id="n" min="0" max="80" step="1" value="25"></label>
+<label>Show<select id="mode">
+<option value="0">Partial sum, colour</option>
+<option value="1" selected>Partial sum, black and white</option>
+<option value="2">Error against the exact function</option>
+<option value="3">Exact function (one pole, no break)</option>
+</select></label>
+<label>Arrivals λ <span class="v" id="lv"></span><input type="range" id="lam" min="0.1" max="1.9" step="0.05" value="1"></label>
+<label>Service rate ω <span class="v" id="wv"></span><input type="range" id="om" min="0.5" max="4" step="0.05" value="2"></label>
+<label>Zoom <span class="v" id="zv"></span><input type="range" id="zoom" min="-1" max="2" step="0.01" value="0"></label>
+<div class="row">
+<label class="chk"><input type="checkbox" id="anim" checked>Add terms</label>
+<button id="home" type="button">Recenter</button>
+</div>
+<div id="hover">Hover the plane to read a value of a.</div>
+<p class="note">After O. Bilenne, <a href="https://arxiv.org/abs/1803.10688">arXiv 1803.10688</a>, Fig. 3: exponential service, cost f(u) = 1 − e^(−au). The coefficients of his series run through the expansion of W*(a) = (1 − ρ)(a + ω)/(a + ω − λ) at zero, the M/M/1 waiting-time transform. That expansion converges only for |a| &lt; ω − λ, because W* has a pole at a = −(ω − λ). The zeros of the partial sums gather on the circle as N grows (Jentzsch's theorem).</p>
+</aside>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+const gl = $('gl').getContext('webgl'), ov = $('ov'), ctx = ov.getContext('2d');
+let W = 600, dpr = 1, view = { cx: 0, cy: 0 }, mouse = null;
+
+const vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+const fs = `precision highp float;
+uniform vec2 res,ctr;uniform float span,N,lam,om,mode,t;
+const float TAU=6.283185307;
+vec2 cmul(vec2 a,vec2 b){return vec2(a.x*b.x-a.y*b.y,a.x*b.y+a.y*b.x);}
+vec2 cdiv(vec2 a,vec2 b){float d=dot(b,b);return vec2(a.x*b.x+a.y*b.y,a.y*b.x-a.x*b.y)/d;}
+vec3 hsv(float h,float s,float v){vec3 c=clamp(abs(mod(h*6.+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.);return v*mix(vec3(1.),c,s);}
+void main(){
+  vec2 a=ctr+(gl_FragCoord.xy-res*.5)/res.y*span;
+  float mu=om-lam, rho=lam/om;
+  vec2 r=-a/mu;
+  float lr=log(max(length(r),1e-20)), th=atan(r.y,r.x);
+  float M=N+1.;
+  vec2 rN=exp(min(M*lr,40.))*vec2(cos(M*th),sin(M*th));
+  vec2 geo=cdiv(vec2(1.,0.)-rN,vec2(1.,0.)-r);
+  vec2 S=(1.-rho)*(vec2(1.,0.)+(lam/mu)*geo);
+  vec2 X=(1.-rho)*cdiv(a+vec2(om,0.),a+vec2(mu,0.));
+  vec2 F=mode>2.5?X:S;
+  float ang=atan(F.y,F.x)/TAU;
+  float lm=log(length(F)+1e-12);
+  vec3 col;
+  if(mode<.5||mode>2.5){
+    float b=fract(lm/log(2.));
+    col=hsv(ang+t*.01,.8,.5+.5*b);
+  }else if(mode<1.5){
+    float p=step(.5,fract(ang*10.+t*.03));
+    float m=step(.5,fract(lm*1.5-t*.06));
+    col=vec3(mix(.04,.95,abs(p-m)));
+  }else{
+    float e=log(length(S-X)+1e-12);
+    float g=smoothstep(-12.,6.,e);
+    col=mix(vec3(.02),vec3(.97,.96,.93),g);
+    col=mix(col,vec3(1.,.23,.12),smoothstep(.0,.08,fract(e*.5))*.0);
+  }
+  gl_FragColor=vec4(col,1.);
+}`;
+function sh(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s)); return s; }
+const pr = gl.createProgram();
+gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs));
+gl.linkProgram(pr); gl.useProgram(pr);
+gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+const pl = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(pl); gl.vertexAttribPointer(pl, 2, gl.FLOAT, false, 0, 0);
+const U = {}; for (const n of ['res', 'ctr', 'span', 'N', 'lam', 'om', 'mode', 't']) U[n] = gl.getUniformLocation(pr, n);
+
+function params() {
+  let lam = +$('lam').value, om = +$('om').value;
+  if (lam > om * 0.95) lam = om * 0.95;
+  return { lam, om, mu: om - lam, rho: lam / om };
+}
+const span = () => 6 * Math.pow(10, -(+$('zoom').value)) * params().mu;
+const toScreen = (x, y) => [((x - view.cx) / span() + 0.5) * W, (0.5 - (y - view.cy) / span()) * W];
+const toWorld = (sx, sy) => [view.cx + (sx / W - 0.5) * span(), view.cy - (sy / W - 0.5) * span()];
+
+// complex helpers for the readout
+const cm = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
+const cd = (a, b) => { const d = b[0] * b[0] + b[1] * b[1]; return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d]; };
+const fmt = z => { const m = Math.hypot(z[0], z[1]); return m > 1e6 ? m.toExponential(1) + ' (size)' : z[0].toFixed(3) + (z[1] < 0 ? ' − ' : ' + ') + Math.abs(z[1]).toFixed(3) + 'i'; };
+
+function size() {
+  W = $('stage').clientWidth; dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for (const c of [$('gl'), ov]) { c.width = W * dpr; c.height = W * dpr; }
+  gl.viewport(0, 0, W * dpr, W * dpr);
+}
+const ro = new ResizeObserver(size); ro.observe($('stage'));
+
+let nf = +$('n').value, dir = 1, last = 0;
+function frame(ms) {
+  const t = ms / 1000, p = params();
+  if ($('anim').checked) {
+    if (ms - last > 260) { last = ms; nf += dir; if (nf >= 60) dir = -1; if (nf <= 1) dir = 1; $('n').value = nf; }
+  } else nf = +$('n').value;
+  const N = +$('n').value, sp = span(), mode = +$('mode').value;
+  gl.uniform2f(U.res, W * dpr, W * dpr); gl.uniform2f(U.ctr, view.cx, view.cy);
+  gl.uniform1f(U.span, sp); gl.uniform1f(U.N, N); gl.uniform1f(U.lam, p.lam); gl.uniform1f(U.om, p.om);
+  gl.uniform1f(U.mode, mode); gl.uniform1f(U.t, $('anim').checked ? t : 0);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, W);
+  const [ox, oy] = toScreen(0, 0), R = p.mu / sp * W;
+  ctx.strokeStyle = 'rgba(255,59,31,.5)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0, oy); ctx.lineTo(W, oy); ctx.moveTo(ox, 0); ctx.lineTo(ox, W); ctx.stroke();
+  ctx.strokeStyle = '#ff3b1f'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(ox, oy, R, 0, 2 * Math.PI); ctx.stroke();
+  const [px, py] = toScreen(-p.mu, 0);
+  ctx.fillStyle = '#ff3b1f'; ctx.beginPath(); ctx.arc(px, py, 6, 0, 2 * Math.PI); ctx.fill();
+  ctx.font = '500 12px Inter, sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = '#000';
+  ctx.strokeText('pole', px - 12, py - 12); ctx.fillText('pole', px - 12, py - 12);
+  ctx.fillStyle = '#fff';
+  for (const f of [0.5, 0.8, 1.0]) {
+    const [fx, fy] = toScreen(f * p.mu, 0);
+    ctx.beginPath(); ctx.arc(fx, fy, 4, 0, 2 * Math.PI); ctx.fill();
+  }
+  const [lx, ly] = toScreen(p.mu, 0);
+  ctx.strokeText('a = ω − λ', lx + 8, ly + 18); ctx.fillText('a = ω − λ', lx + 8, ly + 18);
+
+  $('nv').textContent = N; $('lv').textContent = p.lam.toFixed(2); $('wv').textContent = p.om.toFixed(2);
+  $('zv').textContent = 'radius ' + p.mu.toFixed(2);
+
+  if (mouse) {
+    const a = toWorld(mouse[0], mouse[1]);
+    const r = [-a[0] / p.mu, -a[1] / p.mu];
+    let term = [1, 0], sum = [1, 0];
+    let geo = [1, 0];
+    for (let j = 1; j <= N; j++) { term = cm(term, r); geo = [geo[0] + term[0], geo[1] + term[1]]; }
+    const k = (1 - p.rho), S = [k * (1 + p.lam / p.mu * geo[0]), k * (p.lam / p.mu * geo[1])];
+    const X = cd([k * (a[0] + p.om), k * a[1]], [a[0] + p.mu, a[1]]);
+    const inside = Math.hypot(a[0], a[1]) < p.mu;
+    $('hover').innerHTML = 'a = <b>' + fmt(a) + '</b>, |a| / (ω − λ) = <b>' + (Math.hypot(a[0], a[1]) / p.mu).toFixed(2) +
+      '</b><br>Series, ' + N + ' terms: <b>' + fmt(S) + '</b><br>Exact: <b>' + fmt(X) +
+      '</b><br><b>' + (inside ? 'Inside the circle: the series converges' : 'Outside: the series diverges') + '</b>';
+  }
+  requestAnimationFrame(frame);
+}
+
+let drag = null;
+$('stage').addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY, view.cx, view.cy]; e.target.setPointerCapture(e.pointerId); });
+$('stage').addEventListener('pointermove', e => {
+  const r = ov.getBoundingClientRect(); mouse = [e.clientX - r.left, e.clientY - r.top];
+  if (!drag) return;
+  view.cx = drag[2] - (e.clientX - drag[0]) / W * span();
+  view.cy = drag[3] + (e.clientY - drag[1]) / W * span();
+});
+$('stage').addEventListener('pointerleave', () => mouse = null);
+addEventListener('pointerup', () => drag = null);
+$('stage').addEventListener('wheel', e => { e.preventDefault(); const z = $('zoom'); z.value = Math.min(2, Math.max(-1, +z.value - e.deltaY * 0.0015)); }, { passive: false });
+$('home').addEventListener('click', () => { view = { cx: 0, cy: 0 }; $('zoom').value = 0; });
+$('n').addEventListener('input', () => { $('anim').checked = false; });
+
+size(); requestAnimationFrame(frame);
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

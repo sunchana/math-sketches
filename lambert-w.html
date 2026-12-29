@@ -39,12 +39,24 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .note{font-size:13px;color:var(--dim);border-top:1px solid var(--line);padding-top:12px;margin:0}
 .note a{color:var(--ink)}
 .hint{font-size:13px;color:var(--dim);margin-top:8px}
+
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px 20px;margin-top:14px;font-size:14px;color:var(--dim)}
+.legend div{display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:start}
+.legend b{color:var(--ink);font-weight:500}
+.sw{width:18px;height:18px;margin-top:2px;border:1px solid #555;display:block}
+.sw.ring{border:2px solid var(--acc);border-radius:50%;background:none}
+.sw.dot{border:0;border-radius:50%;background:var(--acc);width:12px;height:12px;margin:5px 3px}
+.sw.wdot{border:0;border-radius:50%;background:#fff;width:10px;height:10px;margin:6px 4px}
+.sw.line{border:0;height:2px;margin-top:10px;background:var(--acc)}
+.sw.stripe{background:repeating-linear-gradient(45deg,#f2f2ee 0 4px,#0a0a0a 4px 8px)}
+.sw.axes{border:0;background:linear-gradient(var(--acc),var(--acc)) center/1px 100% no-repeat,linear-gradient(var(--acc),var(--acc)) center/100% 1px no-repeat}
 </style>
 <main>
 <section>
 <h1>Lambert W, painted</h1>
 <p class="lede">Each pixel is a complex number z, and its colour shows W(z): hue for the direction of the answer, bands for its size. The branch slider moves between the sheets of W. The red point is the one his queueing paper needs, and the load slider walks it along the axis.</p>
 <div id="stage"><canvas id="gl"></canvas><canvas id="ov"></canvas></div>
+<div class="legend"><div><i class="sw axes"></i><span><b>Across:</b> ordinary numbers, negative to the left. Up and down: the imaginary direction, the extra dimension that complex numbers add.</span></div><div><i class="sw stripe"></i><span><b>Stripes or colours:</b> the answer W(z) at that point. One family of stripes (or the hue) shows which direction the answer points, the other shows how big it is.</span></div><div><i class="sw " style="background:linear-gradient(90deg,#0a0a0a 50%,#f2f2ee 50%)"></i><span><b>Seams:</b> sharp cuts where one branch of W hands over to the next. Change the branch slider to walk onto another sheet.</span></div><div><i class="sw wdot"></i><span><b>White dot, −1/e:</b> the branch point, where branches 0 and −1 meet.</span></div><div><i class="sw dot"></i><span><b>Red dot, z*:</b> the point his queue needs. It slides along the axis as the load changes.</span></div><div><i class="sw line"></i><span><b>Bar on the right:</b> where the controlling pole sits. Near 0 means heavy traffic: the queue forgets its past slowly.</span></div></div>
 <p class="hint">Drag to move, scroll or use the zoom slider to zoom.</p>
 </section>
 <aside>
