@@ -6,12 +6,15 @@
 <title>Where the series breaks</title>
 <meta name="claude:search" content="A WebGL sketch of a power series in the complex plane: the partial sums of a queue's waiting-time transform, painted with domain coloring, agree with the exact function inside a disk and explode outside it. A slider adds terms, a red circle marks the radius of convergence set by the nearest pole. Also known as Taylor series divergence, radius of convergence visualization, Jentzsch zeros, op-art math.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#050505;--ink:#ecebe7;--dim:#8a8a86;--line:#2a2a2a;--acc:#ff3b1f}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'Instrument Sans',system-ui,sans-serif;overflow-x:clip}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.go,footer,.back,label span.v,#hover,.read,.hint,.note,.legend b{font-family:'DM Mono',ui-monospace,monospace}
+h1,h2{font-family:'Instrument Sans',system-ui,sans-serif;letter-spacing:-.015em}
 </style>
 </head>
 <body>
@@ -170,7 +173,7 @@ function frame(ms) {
   ctx.beginPath(); ctx.arc(ox, oy, R, 0, 2 * Math.PI); ctx.stroke();
   const [px, py] = toScreen(-p.mu, 0);
   ctx.fillStyle = '#ff3b1f'; ctx.beginPath(); ctx.arc(px, py, 6, 0, 2 * Math.PI); ctx.fill();
-  ctx.font = '500 12px Inter, sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = '#000';
+  ctx.font = '400 12px "DM Mono", monospace'; ctx.lineWidth = 3; ctx.strokeStyle = '#000';
   ctx.strokeText('pole', px - 12, py - 12); ctx.fillText('pole', px - 12, py - 12);
   ctx.fillStyle = '#fff';
   for (const f of [0.5, 0.8, 1.0]) {

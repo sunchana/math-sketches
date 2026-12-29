@@ -6,12 +6,15 @@
 <title>Policy map</title>
 <meta name="claude:search" content="A generative black and white sketch of a queueing dispatch policy. Each pixel is a state of two waiting lines, colored by which line a new job should join, and the border between the two territories bends and breathes as the cost of waiting changes. Sliders control arrival rates, server speeds, job size and the shape of the cost; a red trace shows a simulated system walking across the map. Also known as a decision map, dispatching policy plot, op-art data visualization.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#050505;--ink:#ecebe7;--dim:#8a8a86;--line:#2a2a2a;--acc:#ff3b1f}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'Instrument Sans',system-ui,sans-serif;overflow-x:clip}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.go,footer,.back,label span.v,#hover,.read,.hint,.note,.legend b{font-family:'DM Mono',ui-monospace,monospace}
+h1,h2{font-family:'Instrument Sans',system-ui,sans-serif;letter-spacing:-.015em}
 </style>
 </head>
 <body>
@@ -222,7 +225,7 @@ function frame(ms) {
     }
     ctx.fillStyle = '#ff3b1f'; ctx.beginPath(); ctx.arc(px(st[0]), py(st[1]), 4.5, 0, 2 * Math.PI); ctx.fill();
   }
-  ctx.font = '500 12px Inter, sans-serif'; ctx.fillStyle = '#ff3b1f';
+  ctx.font = '400 12px "DM Mono", monospace'; ctx.fillStyle = '#ff3b1f';
   ctx.fillText('line 1 backlog →', 8, W - 8);
   ctx.save(); ctx.translate(18, W - 120); ctx.rotate(-Math.PI / 2); ctx.fillText('line 2 backlog →', 0, 0); ctx.restore();
   ctx.textAlign = 'right'; ctx.fillText(p.umax.toFixed(1), W - 8, W - 8); ctx.textAlign = 'left';

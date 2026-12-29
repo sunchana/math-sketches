@@ -6,12 +6,15 @@
 <title>Lambert W, domain coloring</title>
 <meta name="claude:search" content="A WebGL shader that paints the Lambert W function over the complex plane with domain coloring: hue for angle, bands for size, in colour or black and white op-art. A slider moves between the branches of W, another sets the load of a queue and moves a red point whose image under the W₋₁ branch gives the controlling pole of an M/D/1 queue. Also known as complex function plot, conformal map, product logarithm visualization.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#050505;--ink:#ecebe7;--dim:#8a8a86;--line:#2a2a2a;--acc:#ff3b1f}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'Instrument Sans',system-ui,sans-serif;overflow-x:clip}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.go,footer,.back,label span.v,#hover,.read,.hint,.note,.legend b{font-family:'DM Mono',ui-monospace,monospace}
+h1,h2{font-family:'Instrument Sans',system-ui,sans-serif;letter-spacing:-.015em}
 </style>
 </head>
 <body>
@@ -209,7 +212,7 @@ function frame(ms) {
   ctx.beginPath(); ctx.moveTo(0, oy); ctx.lineTo(W, oy); ctx.moveTo(ox, 0); ctx.lineTo(ox, W); ctx.stroke();
   const zs = -rho * Math.exp(-rho);
   const [bx, by] = toScreen(-1 / E, 0), [zx, zy] = toScreen(zs, 0);
-  ctx.font = '500 12px Inter, sans-serif';
+  ctx.font = '400 12px "DM Mono", monospace';
   ctx.fillStyle = '#fff'; ctx.strokeStyle = '#000'; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.arc(bx, by, 4, 0, TAU); ctx.fill();
   ctx.strokeText('−1/e', bx - 14, by - 10); ctx.fillText('−1/e', bx - 14, by - 10);
