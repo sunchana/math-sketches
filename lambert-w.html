@@ -59,9 +59,9 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 <section>
 <a class="back" href="https://sunchana.github.io/math-sketches/">← Math sketches</a>
 <h1>Lambert W, painted</h1>
-<p class="lede">Each pixel is a complex number z, and its colour shows W(z): hue for the direction of the answer, bands for its size. The branch slider moves between the sheets of W. The red point is the one his queueing paper needs, and the load slider walks it along the axis.</p>
+<p class="lede">Each pixel is a complex number z, and its colour shows W(z): hue for the direction of the answer, bands for its size. The branch slider moves between the sheets of W. The red point comes from a queueing model: its position depends on how busy the queue is, and the load slider moves it along the axis.</p>
 <div id="stage"><canvas id="gl"></canvas><canvas id="ov"></canvas></div>
-<div class="legend"><div><i class="sw axes"></i><span><b>Across:</b> ordinary numbers, negative to the left. Up and down: the imaginary direction, the extra dimension that complex numbers add.</span></div><div><i class="sw stripe"></i><span><b>Stripes or colours:</b> the answer W(z) at that point. One family of stripes (or the hue) shows which direction the answer points, the other shows how big it is.</span></div><div><i class="sw " style="background:linear-gradient(90deg,#0a0a0a 50%,#f2f2ee 50%)"></i><span><b>Seams:</b> sharp cuts where one branch of W hands over to the next. Change the branch slider to walk onto another sheet.</span></div><div><i class="sw wdot"></i><span><b>White dot, −1/e:</b> the branch point, where branches 0 and −1 meet.</span></div><div><i class="sw dot"></i><span><b>Red dot, z*:</b> the point his queue needs. It slides along the axis as the load changes.</span></div><div><i class="sw line"></i><span><b>Bar on the right:</b> where the controlling pole sits. Near 0 means heavy traffic: the queue forgets its past slowly.</span></div></div>
+<div class="legend"><div><i class="sw axes"></i><span><b>Across:</b> ordinary numbers, negative to the left. Up and down: the imaginary direction, the extra dimension that complex numbers add.</span></div><div><i class="sw stripe"></i><span><b>Stripes or colours:</b> the answer W(z) at that point. One family of stripes (or the hue) shows which direction the answer points, the other shows how big it is.</span></div><div><i class="sw " style="background:linear-gradient(90deg,#0a0a0a 50%,#f2f2ee 50%)"></i><span><b>Seams:</b> sharp cuts where one branch of W hands over to the next. Change the branch slider to walk onto another sheet.</span></div><div><i class="sw wdot"></i><span><b>White dot, −1/e:</b> the branch point, where branches 0 and −1 meet.</span></div><div><i class="sw dot"></i><span><b>Red dot, z*:</b> the point the queueing model uses. It slides along the axis as the load changes.</span></div><div><i class="sw line"></i><span><b>Bar on the right:</b> where the controlling pole sits. Near 0 means heavy traffic: the queue forgets its past slowly.</span></div></div>
 <p class="hint">Drag to move, scroll or use the zoom slider to zoom.</p>
 </section>
 <aside>
@@ -222,7 +222,7 @@ function frame(ms) {
 
   // readouts
   const w0 = realW(zs, 0), w1 = realW(zs, -1), sig = -w1, a = sig - rho;
-  $('kv').textContent = k === 0 ? '0, principal' : k === -1 ? '−1, his branch' : String(k).replace('-', '−');
+  $('kv').textContent = k === 0 ? '0, principal' : k === -1 ? '−1, used for queues' : String(k).replace('-', '−');
   $('rv').textContent = rho.toFixed(2);
   $('zv').textContent = 'width ' + sp.toFixed(2);
   $('zs').textContent = zs.toFixed(4);
