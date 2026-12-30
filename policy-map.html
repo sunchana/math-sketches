@@ -68,7 +68,7 @@ button.info:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <h1>Policy map</h1>
 <p class="lede">Two lines, one new job. Every point is a state of the system: work waiting at line 1 (left to right) and at line 2 (bottom to top). Light means send the job to line 1, dark means line 2. Change how waiting hurts and the border moves.</p>
 <div id="map"><canvas id="gl"></canvas><canvas id="ov"></canvas></div>
-<div class="legend"><div><i class="sw axes"></i><span><b>Across:</b> how much work is waiting at line 1, in minutes. Up: the same for line 2. The bottom-left corner is two empty lines.</span></div><div><i class="sw " style="background:#f2f2ee"></i><span><b>Light:</b> the new customer should go to line 1.</span></div><div><i class="sw " style="background:#0a0a0a"></i><span><b>Dark:</b> they should go to line 2.</span></div><div><i class="sw line"></i><span><b>Red line:</b> the border, where both lines are equally good (Territory and Relief styles).</span></div><div><i class="sw stripe"></i><span><b>Bands style:</b> stripes are like altitude lines on a hiking map, tracing how much better one line is. Where the pattern flips is the border.</span></div><div><i class="sw dot"></i><span><b>Red dot and trail:</b> a simulated supermarket. It jumps right or up when a customer is sent to line 1 or 2, and slides back toward the corner as the lines empty.</span></div></div>
+<div class="legend"><div><i class="sw axes"></i><span><b>Across:</b> how much work is waiting at line 1, in minutes. Up: the same for line 2. The bottom-left corner is two empty lines.</span></div><div><i class="sw " style="background:#f2f2ee"></i><span><b>Light:</b> the new customer should go to line 1.</span></div><div><i class="sw " style="background:#0a0a0a"></i><span><b>Dark:</b> they should go to line 2.</span></div><div><i class="sw line"></i><span><b>Red line:</b> the border, where both lines are equally good (Territory and Relief styles).</span></div><div><i class="sw dot"></i><span><b>Red dot and trail:</b> a simulated supermarket moving across the map. The (i) next to Simulate explains its zigzag.</span></div></div>
 </section>
 <aside>
 <label>Cost of waiting<select id="cost">
@@ -101,7 +101,6 @@ button.info:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <p><b>Territory</b> shows only the decision. Light means send the new customer to line 1, dark means line 2.</p>
 <p><b>Relief</b> also shows how much one line wins. Pure black or white is a clear win; grey is a close call, where both lines cost almost the same.</p>
 <p><b>Bands</b> draws contour lines of that advantage, like altitude lines on a hiking map. It is the most striking view but the hardest to read, because light and dark swap at every stripe.</p>
-<p><b>The thin red line</b> (Territory and Relief) is the border: the states where both lines cost exactly the same.</p>
 </div>
 </div>
 <div class="row">
