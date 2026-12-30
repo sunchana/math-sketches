@@ -4,15 +4,15 @@ Three interactive sketches that turn queueing theory and complex functions into 
 
 **[Open the sketches](https://sunchana.github.io/math-sketches/)**
 
-<img src="https://sunchana.github.io/math-sketches/thumbs/policy-map.jpg" width="400" alt="Policy map">
+<a href="https://sunchana.github.io/math-sketches/policy-map.html"><img src="https://sunchana.github.io/math-sketches/thumbs/policy-map.jpg" width="400" alt="Policy map"></a>
 
 **[Policy map](https://sunchana.github.io/math-sketches/policy-map.html)** (`policy-map.html`): two checkout lines and one new customer. Every point is a state of the queues, shaded by which line the customer should join. Change how much waiting hurts and the border bends.
 
-<img src="https://sunchana.github.io/math-sketches/thumbs/lambert-w.jpg" width="400" alt="Lambert W, painted">
+<a href="https://sunchana.github.io/math-sketches/lambert-w.html"><img src="https://sunchana.github.io/math-sketches/thumbs/lambert-w.jpg" width="400" alt="Lambert W, painted"></a>
 
 **[Lambert W, painted](https://sunchana.github.io/math-sketches/lambert-w.html)** (`lambert-w.html`): the Lambert W function spread over the complex plane, branch by branch. A red point slides along as the queue gets busier.
 
-<img src="https://sunchana.github.io/math-sketches/thumbs/taylor-break.jpg" width="400" alt="Where the series breaks">
+<a href="https://sunchana.github.io/math-sketches/taylor-break.html"><img src="https://sunchana.github.io/math-sketches/thumbs/taylor-break.jpg" width="400" alt="Where the series breaks"></a>
 
 **[Where the series breaks](https://sunchana.github.io/math-sketches/taylor-break.html)** (`taylor-break.html`): a Taylor series built one term at a time. Inside the red circle it settles on the true answer. Outside, every new term makes it wilder.
 
