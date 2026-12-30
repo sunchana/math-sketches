@@ -52,6 +52,18 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .sw.stripe{background:repeating-linear-gradient(45deg,#f2f2ee 0 4px,#0a0a0a 4px 8px)}
 .sw.axes{border:0;background:linear-gradient(var(--acc),var(--acc)) center/1px 100% no-repeat,linear-gradient(var(--acc),var(--acc)) center/100% 1px no-repeat}
 .back{display:inline-flex;align-items:center;min-height:44px;color:var(--dim);text-decoration:none;font-size:14px;margin-bottom:4px}.back:hover,.back:focus-visible{color:var(--ink)}
+.field{display:grid;gap:2px;font-size:14px}
+.lab{display:flex;align-items:center;gap:10px}
+.lab label{margin-right:auto}
+.lab .v{color:var(--dim);font-variant-numeric:tabular-nums;font-family:'DM Mono',ui-monospace,monospace}
+.field input[type=range]{width:100%;accent-color:var(--ink);height:28px}
+.field select{font:inherit;font-size:16px;background:#111;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px;margin-top:4px}
+button.info{width:28px;height:28px;min-height:28px;padding:0;border-radius:50%;font:500 13px 'DM Mono',monospace;background:none;color:var(--dim);border:1px solid #444;cursor:pointer;position:relative;flex:none}
+button.info::before{content:"";position:absolute;inset:-8px}
+button.info[aria-expanded=true]{color:var(--bg);background:var(--ink);border-color:var(--ink)}
+button.info:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.infobox{font-size:13px;line-height:1.5;color:var(--dim);background:#0e0e0e;border:1px solid var(--line);padding:10px 12px;margin-top:6px}
+.infobox p{margin:0 0 6px}.infobox p:last-child{margin:0}.infobox b{color:var(--ink);font-weight:500}
 </style>
 <main>
 <section>
@@ -63,16 +75,16 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 <p class="hint">Drag to move, scroll or use the zoom slider to zoom. The three dots on the axis are the values of a shown in Fig. 3 of the paper.</p>
 </section>
 <aside>
-<label>Terms N <span class="v" id="nv"></span><input type="range" id="n" min="0" max="80" step="1" value="25"></label>
-<label>Show<select id="mode">
+<div class="field"><div class="lab"><label for="n">Terms N</label><span class="v" id="nv"></span><button class="info" type="button" aria-expanded="false" aria-controls="i-n" aria-label="About Terms N">i</button></div><input type="range" id="n" min="0" max="80" step="1" value="25"><div class="infobox" id="i-n" hidden><p>How many terms of the series are added up.</p><p>Few terms give a rough sketch. More terms sharpen the picture inside the red circle and make it wilder outside. <b>Add terms</b> animates this for you.</p></div></div>
+<div class="field"><div class="lab"><label for="mode">Show</label><button class="info" type="button" aria-expanded="false" aria-controls="i-mode" aria-label="About Show">i</button></div><select id="mode">
 <option value="0">Partial sum, colour</option>
 <option value="1" selected>Partial sum, black and white</option>
 <option value="2">Error against the exact function</option>
 <option value="3">Exact function (one pole, no break)</option>
-</select></label>
-<label>Arrivals λ <span class="v" id="lv"></span><input type="range" id="lam" min="0.1" max="1.9" step="0.05" value="1"></label>
-<label>Service rate ω <span class="v" id="wv"></span><input type="range" id="om" min="0.5" max="4" step="0.05" value="2"></label>
-<label>Zoom <span class="v" id="zv"></span><input type="range" id="zoom" min="-1" max="2" step="0.01" value="0"></label>
+</select><div class="infobox" id="i-mode" hidden><p><b>Partial sum:</b> the series itself, cut after N terms, in colour or black and white.</p><p><b>Error:</b> how far the series is from the true answer. Black where it is right, white where it is wrong.</p><p><b>Exact function:</b> the true formula. It has no break anywhere, just one pole. The chaos belongs to the series, not to the function.</p></div></div>
+<div class="field"><div class="lab"><label for="lam">Arrivals λ</label><span class="v" id="lv"></span><button class="info" type="button" aria-expanded="false" aria-controls="i-lam" aria-label="About Arrivals λ">i</button></div><input type="range" id="lam" min="0.1" max="1.9" step="0.05" value="1"><div class="infobox" id="i-lam" hidden><p><b>λ</b> is how many customers arrive per minute, <b>ω</b> how many the cashier can serve.</p><p>Their difference <b>ω − λ</b> is the radius of the red circle. The busier the queue, the smaller the circle where the series can be trusted.</p></div></div>
+<div class="field"><div class="lab"><label for="om">Service rate ω</label><span class="v" id="wv"></span></div><input type="range" id="om" min="0.5" max="4" step="0.05" value="2"></div>
+<div class="field"><div class="lab"><label for="zoom">Zoom</label><span class="v" id="zv"></span></div><input type="range" id="zoom" min="-1" max="2" step="0.01" value="0"></div>
 <div class="row">
 <label class="chk"><input type="checkbox" id="anim" checked>Add terms</label>
 <button id="home" type="button">Recenter</button>
@@ -217,6 +229,12 @@ $('home').addEventListener('click', () => { view = { cx: 0, cy: 0 }; $('zoom').v
 $('n').addEventListener('input', () => { $('anim').checked = false; });
 
 size(); requestAnimationFrame(frame);
+}
+{
+for (const b of document.querySelectorAll('button.info')) b.addEventListener('click', () => {
+  const box = document.getElementById(b.getAttribute('aria-controls')), open = b.getAttribute('aria-expanded') !== 'true';
+  b.setAttribute('aria-expanded', String(open)); box.hidden = !open;
+});
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>

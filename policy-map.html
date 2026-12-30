@@ -53,6 +53,14 @@ select{grid-column:1/-1;font:inherit;font-size:16px;background:#111;color:var(--
 .key{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--dim);margin-top:10px}
 .key i{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:6px;border:1px solid #555}
 .back{display:inline-flex;align-items:center;min-height:44px;color:var(--dim);text-decoration:none;font-size:14px;margin-bottom:4px}.back:hover,.back:focus-visible{color:var(--ink)}
+.field{display:grid;gap:4px;font-size:14px}
+.lab{display:flex;align-items:center;justify-content:space-between;gap:8px}
+button.info{width:28px;height:28px;min-height:28px;padding:0;border-radius:50%;font:500 13px 'DM Mono',monospace;background:none;color:var(--dim);border:1px solid #444;cursor:pointer;position:relative}
+button.info::before{content:"";position:absolute;inset:-8px}
+button.info[aria-expanded=true]{color:var(--bg);background:var(--ink);border-color:var(--ink)}
+button.info:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.infobox{font-size:13px;line-height:1.5;color:var(--dim);background:#0e0e0e;border:1px solid var(--line);padding:10px 12px}
+.infobox p{margin:0 0 6px}.infobox p:last-child{margin:0}.infobox b{color:var(--ink);font-weight:500}
 </style>
 <main>
 <section>
@@ -82,16 +90,30 @@ select{grid-column:1/-1;font:inherit;font-size:16px;background:#111;color:var(--
 <label>Speed ω₂ <span class="v" id="o2v"></span><input type="range" id="o2" min="0.5" max="3" step="0.05" value="1"></label>
 </div>
 <label>Map range (max backlog) <span class="v" id="uv"></span><input type="range" id="umax" min="2" max="20" step="0.5" value="8"></label>
-<label>Style<select id="style">
+<div class="field">
+<div class="lab"><label for="style">Style</label><button class="info" type="button" aria-expanded="false" aria-controls="i-style" aria-label="What the styles mean">i</button></div>
+<select id="style">
 <option value="terr">Territory</option>
 <option value="bands" selected>Bands</option>
 <option value="relief">Relief</option>
-</select></label>
+</select>
+<div class="infobox" id="i-style" hidden>
+<p><b>Territory</b> shows only the decision. Light means send the new customer to line 1, dark means line 2.</p>
+<p><b>Relief</b> also shows how much one line wins. Pure black or white is a clear win; grey is a close call, where both lines cost almost the same.</p>
+<p><b>Bands</b> draws contour lines of that advantage, like altitude lines on a hiking map. It is the most striking view but the hardest to read, because light and dark swap at every stripe.</p>
+<p><b>The thin red line</b> (Territory and Relief) is the border: the states where both lines cost exactly the same.</p>
+</div>
+</div>
 <div class="row">
 <label class="chk"><input type="checkbox" id="breathe" checked>Breathe</label>
 <label class="chk"><input type="checkbox" id="sim" checked>Simulate</label>
+<button class="info" type="button" aria-expanded="false" aria-controls="i-sim" aria-label="What the simulation shows">i</button>
 </div>
-<div id="hover">Hover the map to read a state.</div>
+<div class="infobox" id="i-sim" hidden>
+<p><b>The red dot</b> is a pretend supermarket running live. When a customer arrives, the dot jumps right if they are sent to line 1, or up if they go to line 2. Bigger customers make bigger jumps.</p>
+<p>Between arrivals both cashiers keep working, so the dot slides diagonally back toward the empty corner. The fading trail is where it has been. Untick Simulate to hide it.</p>
+</div>
+<div id="hover"></div>
 <p class="note">Setup from O. Bilenne, <a href="https://arxiv.org/abs/1803.10688">Dispatching to parallel servers</a>; the defaults λ = (1, ½), ω = (2, 1) match Fig. 4 of the paper. Each line's price for taking the job is its own wait plus the extra waiting it pushes onto later arrivals. Here that extra is computed with a fluid approximation: exact for linear cost, approximate for the others. The paper derives the exact value functions.</p>
 </aside>
 </main>
@@ -234,16 +256,24 @@ function frame(ms) {
   $('l1v').textContent = $('l1').value + '  ρ₁ ' + p.rho[0].toFixed(2);
   $('l2v').textContent = $('l2').value + '  ρ₂ ' + p.rho[1].toFixed(2);
   $('o1v').textContent = $('o1').value; $('o2v').textContent = $('o2').value; $('uv').textContent = p.umax;
-  if (mouse) {
-    const u1 = mouse[0] / W * p.umax, u2 = (1 - mouse[1] / W) * p.umax;
+  let u1, u2, who;
+  if (mouse) { u1 = mouse[0] / W * p.umax; u2 = (1 - mouse[1] / W) * p.umax; who = 'Under your pointer'; }
+  else if ($('sim').checked) { u1 = st[0]; u2 = st[1]; who = 'The red dot right now'; }
+  if (who) {
     const a1 = A(p, 0, u1, p.x), a2 = A(p, 1, u2, p.x);
-    $('hover').innerHTML = 'Line 1 backlog <b>' + u1.toFixed(2) + '</b>, line 2 backlog <b>' + u2.toFixed(2) +
+    $('hover').innerHTML = who + '<br>Line 1 backlog <b>' + u1.toFixed(2) + '</b>, line 2 backlog <b>' + u2.toFixed(2) +
       '</b><br>Price at line 1 <b>' + a1.toFixed(3) + '</b>, at line 2 <b>' + a2.toFixed(3) +
       '</b><br>Send to <b>line ' + (a1 <= a2 ? 1 : 2) + '</b>';
-  }
+  } else $('hover').textContent = 'Point at the map to read a state.';
   requestAnimationFrame(frame);
 }
 size(); requestAnimationFrame(frame);
+}
+{
+for (const b of document.querySelectorAll('button.info')) b.addEventListener('click', () => {
+  const box = document.getElementById(b.getAttribute('aria-controls')), open = b.getAttribute('aria-expanded') !== 'true';
+  b.setAttribute('aria-expanded', String(open)); box.hidden = !open;
+});
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
